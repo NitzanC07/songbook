@@ -1,0 +1,2 @@
+{ "name": "ספר השירים", "short_name": "שירים", "lang": "he", "dir": "rtl",
+  "display": "standalone", "background_color": "#12151a", "theme_color": "#12151a", "start_url": "/" }

@@ -1,0 +1,32 @@
+:root{--bg:#12151a;--panel:#1c2129;--line:#2e3641;--text:#eef0f3;--muted:#9aa4b2;--chord:#ffd24a;--accent:#4fb3ff;--danger:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Heebo',system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.page{max-width:1100px;margin:0 auto;padding:16px}
+.narrow{max-width:380px;padding-top:12vh}
+h1,h2{margin:.4em 0}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}
+textarea{min-height:60vh;line-height:1.7;font-size:17px;white-space:pre;overflow:auto}
+label{display:block;color:var(--muted);font-size:14px}
+button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:46px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent)}
+.primary{background:var(--accent);border-color:var(--accent);color:#06121c;font-weight:600}
+.danger{color:var(--danger)}
+.err{color:var(--danger)}
+.empty{color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.song{display:block;width:100%;text-align:right;font-size:20px;margin:8px 0;min-height:56px}
+.edit-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.edit-cols{grid-template-columns:1fr}textarea{min-height:35vh}}
+.player{padding:10px 12px 40px;font-size:var(--fs)}
+.player .tools{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.player .tools button{font-size:16px;padding:8px 12px;min-height:44px}
+.kval{min-width:2em;text-align:center;color:var(--muted)}
+.player h2{font-size:1.1em;margin:.3em 0 .6em}
+.row{display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) 42%;gap:14px;padding:.18em 0;border-bottom:1px solid var(--line);line-height:1.45}
+.row.solo{grid-template-columns:1fr}
+.lyr{direction:rtl;text-align:right;font-weight:600}
+.chd{direction:ltr;text-align:left;display:flex;flex-wrap:wrap;gap:.3em;align-content:center;color:var(--chord);font-weight:800}
+.bar{display:inline-flex;gap:.6em;padding:0 .5em;border-inline-start:2px solid var(--line)}
+.bar b{font-weight:800}
