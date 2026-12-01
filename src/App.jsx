@@ -41,6 +41,9 @@ function Player({ song, onBack, onEdit }) {
   const [k, setK] = useState(0);
   const [fs, setFs] = useState(18);
   const [show, setShow] = useState(true);
+  const [auto, setAuto] = useState(false);
+  const [level, setLevel] = useState(3);
+
   useEffect(() => {
     let lock;
     navigator.wakeLock
@@ -49,6 +52,31 @@ function Player({ song, onBack, onEdit }) {
       .catch(() => {});
     return () => lock?.release();
   }, []);
+
+  // גלילה אוטומטית
+  useEffect(() => {
+    if (!auto) return;
+    let raf;
+    let last = performance.now();
+    let pos = window.scrollY;
+    const step = (now) => {
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      if (Math.abs(window.scrollY - pos) > 3) pos = window.scrollY; // המשתמש גלל בעצמו
+      pos += level * 4 * (fs / 26) * dt;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (pos >= max) {
+        window.scrollTo(0, max);
+        setAuto(false);
+        return;
+      }
+      window.scrollTo(0, pos);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [auto, level, fs]);
+
   const L = song.lyrics.split("\n");
   const C = song.chords.split("\n");
   const n = Math.max(L.length, C.length);
@@ -96,6 +124,25 @@ function Player({ song, onBack, onEdit }) {
           )}
         </div>
       ))}
+      <div className="autobar">
+        <button onClick={() => setLevel(Math.max(1, level - 1))}>לאט</button>
+        <span className="kval">{level}</span>
+        <button onClick={() => setLevel(Math.min(10, level + 1))}>מהר</button>
+        <button
+          className={auto ? "danger" : "primary"}
+          onClick={() => setAuto(!auto)}
+        >
+          {auto ? "עצור" : "גלילה"}
+        </button>
+        <button
+          onClick={() => {
+            setAuto(false);
+            window.scrollTo({ top: 0 });
+          }}
+        >
+          להתחלה
+        </button>
+      </div>
     </div>
   );
 }
