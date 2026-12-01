@@ -120,7 +120,7 @@ textarea:focus-visible {
   }
 }
 .player {
-  padding: 10px 12px 40px;
+  padding: 10px 12px 50vh;
   font-size: var(--fs);
 }
 .player .tools {
@@ -210,3 +210,7 @@ textarea:focus-visible {
   color: var(--text);
   font-weight: 600;
 }
+
+.autobar{position:fixed;left:0;right:0;bottom:0;direction:ltr;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3;font-size:16px}
+.autobar button{min-height:48px}
+.autobar .primary,.autobar .danger{min-width:96px;font-weight:600}
