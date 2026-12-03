@@ -114,9 +114,16 @@ function Player({ song, onBack, onEdit }) {
           {show && (
             <div className="chd">
               {parseChordLine(C[i] || "", k).map((bar, j) => (
-                <span className="bar" key={j}>
-                  {bar.map((c, m) => (
-                    <b key={m}>{c}</b>
+                <span className={"bar" + (bar.slots ? " slots" : "")} key={j}>
+                  {bar.segs.map((s, m) => (
+                    <b
+                      key={m}
+                      style={
+                        bar.slots ? { flex: `${s.b} 0 ${s.b}em` } : undefined
+                      }
+                    >
+                      {s.c || "\u00a0"}
+                    </b>
                   ))}
                 </span>
               ))}
@@ -226,7 +233,7 @@ function Editor({ song, onDone }) {
           />
         </label>
         <label>
-          אקורדים, למשל: Am . G | C
+          צורת כתיבה: Am . G | C / / F
           <textarea
             dir="ltr"
             wrap="off"
