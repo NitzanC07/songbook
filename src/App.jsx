@@ -301,7 +301,7 @@ export default function App() {
       />
     );
 
-  const shown = songs.filter((x) => x.title.includes(q));
+  const shown = songs.filter((x) => x.title.includes(q) || x.performer.includes(q));
   return (
     <div className="page">
       <div className="tools">
@@ -336,7 +336,7 @@ export default function App() {
             setView("play");
           }}
         >
-          {x.title}
+          {x.title} / {x.performer}
         </button>
       ))}
     </div>
