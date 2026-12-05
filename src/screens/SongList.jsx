@@ -10,7 +10,15 @@ export default function SongList({
   onSignOut,
 }) {
   const { q, setQ, sel, setSel, showF, setShowF, toggleSel } = filter;
-  const shown = songs.filter((x) => x.title.includes(q) && matchesTags(x, sel));
+  const query = q.trim().toLowerCase();
+  const shown = songs.filter(
+    (x) =>
+      (!query ||
+        [x.title, x.performer, x.author, x.composer].some((v) =>
+          (v || "").toLowerCase().includes(query),
+        )) &&
+      matchesTags(x, sel),
+  );
   return (
     <div className="page">
       <div className="tools">
@@ -21,7 +29,7 @@ export default function SongList({
         <button onClick={onSignOut}>יציאה</button>
       </div>
       <input
-        placeholder="חיפוש שיר"
+        placeholder="חיפוש לפי שם שיר, זמר, מחבר או מלחין"
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
@@ -44,6 +52,17 @@ export default function SongList({
       {shown.map((x) => (
         <button className="song" key={x.id} onClick={() => onOpen(x)}>
           {x.title}
+          {x.performer && (
+            <small className="song-performer">{x.performer}</small>
+          )}
+          <span className="song-authors-container">
+            {x.author && (
+              <small className="song-authors">מחבר: {x.author}</small>
+            )}
+            {x.composer && (
+              <small className="song-authors">מלחין: {x.composer}</small>
+            )}
+          </span>
           {x.tags?.length > 0 && (
             <small className="song-tags">{x.tags.join(" · ")}</small>
           )}

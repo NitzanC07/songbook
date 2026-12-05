@@ -3,6 +3,7 @@
   width: 100%;
   text-align: right;
   font-size: 20px;
+  font-weight: 600;
   margin: 8px 0;
   min-height: 56px;
   border-inline-start: 5px solid var(--accent);
@@ -14,4 +15,23 @@
   font-size: 13px;
   font-weight: 400;
   color: var(--muted);
+}
+
+.song-performer {
+  margin-right: 12px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.song-authors-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 2px;
+}
+.song-authors {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
 }
