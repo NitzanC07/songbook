@@ -5,7 +5,7 @@ import AutoScrollBar from "../components/AutoScrollBar";
 import useWakeLock from "../hooks/useWakeLock";
 import useAutoScroll from "../hooks/useAutoScroll";
 
-export default function Player({ song, onBack, onEdit }) {
+export default function Player({ song, onBack, onEdit, isAdmin }) {
   const [k, setK] = useState(0);
   const [fs, setFs] = useState(18);
   const [show, setShow] = useState(true);
@@ -30,7 +30,7 @@ export default function Player({ song, onBack, onEdit }) {
         <button onClick={() => setShow(!show)}>
           {show ? "הסתר אקורדים" : "הצג אקורדים"}
         </button>
-        <button onClick={onEdit}>עריכה</button>
+        {isAdmin && (<button onClick={onEdit}>עריכה</button>)}
       </div>
       <h2>{song.title}</h2>
       <SongMeta song={song} />

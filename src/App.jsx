@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import { exportSongs } from "./lib/backup";
+import useIsAdmin from "./hooks/useIsAdmin";
 import useSongs from "./hooks/useSongs";
 import useSongFilter from "./hooks/useSongFilter";
 import Login from "./screens/Login";
@@ -16,6 +17,9 @@ export default function App() {
   const [cur, setCur] = useState(null);
   const { songs, load } = useSongs(session);
   const filter = useSongFilter();
+
+  const isAdmin = useIsAdmin(session);
+  if (view === "edit" && isAdmin);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -34,6 +38,7 @@ export default function App() {
         song={cur}
         onBack={() => setView("list")}
         onEdit={() => setView("edit")}
+        isAdmin={isAdmin}
       />
     );
   if (view === "edit")
@@ -49,6 +54,7 @@ export default function App() {
   return (
     <SongList
       songs={songs}
+      isAdmin={isAdmin}
       filter={filter}
       onNew={() => {
         setCur({ title: "", lyrics: "", chords: "" });

@@ -8,6 +8,7 @@ export default function SongList({
   onOpen,
   onExport,
   onSignOut,
+  isAdmin,
 }) {
   const { q, setQ, sel, setSel, showF, setShowF, toggleSel } = filter;
   const query = q.trim().toLowerCase();
@@ -22,10 +23,10 @@ export default function SongList({
   return (
     <div className="page">
       <div className="tools">
-        <button className="primary" onClick={onNew}>
+        {isAdmin && <button className="primary" onClick={onNew}>
           שיר חדש
-        </button>
-        <button onClick={onExport}>גיבוי לקובץ</button>
+        </button>}
+        {isAdmin && <button onClick={onExport}>גיבוי לקובץ</button>}
         <button onClick={onSignOut}>יציאה</button>
       </div>
       <input
