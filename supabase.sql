@@ -13,10 +13,11 @@ create table if not exists songs (
 
 -- פרטי שיר (מחבר, מלחין, מבצע מקורי, מקצב)
 alter table songs
-  add column if not exists author text not null default '',
-  add column if not exists composer text not null default '',
-  add column if not exists performer text not null default '',
-  add column if not exists meter text not null default '';
+  add column if not exists author text not null default '', -- מחבר המילים
+  add column if not exists composer text not null default '', -- מלחין המנגינה
+  add column if not exists performer text not null default '', -- מבצע מקורי
+  add column if not exists meter text not null default ''; -- מקצב (למשל: 4/4, 3/4, 6/8)
+  add column if not exists tags text[] not null default '{}'; -- תגיות חיפוש (למשל: רוק, בלוז, פופ, שירי ילדים, שירי חגים)
 
 alter table songs alter column user_id set default auth.uid();
 

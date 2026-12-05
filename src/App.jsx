@@ -1,6 +1,32 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { parseChordLine } from "./chords";
+import { TAG_GROUPS, matchesTags } from "./tags";
+
+function TagChips({ selected, onToggle }) {
+  return (
+    <div className="taggroups">
+      {TAG_GROUPS.map((g) => (
+        <div className="taggroup" key={g.name}>
+          <div className="taglabel">{g.name}</div>
+          <div className="tagrow">
+            {g.tags.map((t) => (
+              <button
+                type="button"
+                key={t}
+                aria-pressed={selected.includes(t)}
+                className={"tag" + (selected.includes(t) ? " on" : "")}
+                onClick={() => onToggle(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -44,6 +70,7 @@ function Player({ song, onBack, onEdit }) {
   const [auto, setAuto] = useState(false);
   const [level, setLevel] = useState(3);
 
+  // מניעת כיבוי מסך
   useEffect(() => {
     let lock;
     navigator.wakeLock
@@ -157,6 +184,14 @@ function Player({ song, onBack, onEdit }) {
 function Editor({ song, onDone }) {
   const [s, setS] = useState(song);
   const set = (f) => (e) => setS({ ...s, [f]: e.target.value });
+  const toggleTag = (t) =>
+    setS((prev) => {
+      const cur = prev.tags || [];
+      return {
+        ...prev,
+        tags: cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t],
+      };
+    });
   const save = async () => {
     const row = {
       title: s.title || "ללא שם",
@@ -166,6 +201,7 @@ function Editor({ song, onDone }) {
       meter: s.meter || "",
       lyrics: s.lyrics || "",
       chords: s.chords || "",
+      tags: s.tags || [],
     };
     const q = s.id
       ? supabase.from("songs").update(row).eq("id", s.id)
@@ -222,6 +258,7 @@ function Editor({ song, onDone }) {
           ))}
         </datalist>
       </div>
+      <TagChips selected={s.tags || []} onToggle={toggleTag} />
       <div className="edit-cols">
         <label>
           מילים (שורה לכל שורה)
@@ -253,6 +290,10 @@ export default function App() {
   const [view, setView] = useState("list");
   const [cur, setCur] = useState(null);
   const [q, setQ] = useState("");
+  const [sel, setSel] = useState([]);
+  const [showF, setShowF] = useState(false);
+  const toggleSel = (t) =>
+    setSel(sel.includes(t) ? sel.filter((x) => x !== t) : [...sel, t]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -301,7 +342,7 @@ export default function App() {
       />
     );
 
-  const shown = songs.filter((x) => x.title.includes(q) || x.performer.includes(q));
+  const shown = songs.filter((x) => x.title.includes(q) && matchesTags(x, sel));
   return (
     <div className="page">
       <div className="tools">
@@ -322,9 +363,20 @@ export default function App() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
+      <div className="tools">
+        <button onClick={() => setShowF(!showF)}>
+          סינון לפי תגיות{sel.length ? ` (${sel.length})` : ""}
+        </button>
+        {sel.length > 0 && (
+          <button onClick={() => setSel([])}>נקה סינון</button>
+        )}
+      </div>
+      {showF && <TagChips selected={sel} onToggle={toggleSel} />}
       {shown.length === 0 && (
         <p className="empty">
-          אין עדיין שירים. לחץ על "שיר חדש" כדי להוסיף את הראשון.
+          {songs.length
+            ? "אין שירים שמתאימים לחיפוש או לסינון."
+            : "אין עדיין שירים. לחץ על “שיר חדש” כדי להוסיף את הראשון."}
         </p>
       )}
       {shown.map((x) => (
@@ -336,7 +388,10 @@ export default function App() {
             setView("play");
           }}
         >
-          {x.title} / {x.performer}
+          {x.title}
+          {x.tags?.length > 0 && (
+            <small className="song-tags">{x.tags.join(" · ")}</small>
+          )}
         </button>
       ))}
     </div>
