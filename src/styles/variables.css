@@ -1,0 +1,13 @@
+:root {
+  --bg: #0e1c15;
+  --panel: #16291f;
+  --line: #193125;
+  --text: #eef8ef;
+  --muted: #9db8a6;
+  --chord: #ffd166;
+  --accent: #5fdc94;
+  --on-accent: #05260f;
+  --danger: #ff7a7a;
+  --barline: #7fb596;
+  --beat: #4f7a62;
+}
