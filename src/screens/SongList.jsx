@@ -1,0 +1,54 @@
+import TagChips from "../components/TagChips";
+import { matchesTags } from "../lib/tags";
+
+export default function SongList({
+  songs,
+  filter,
+  onNew,
+  onOpen,
+  onExport,
+  onSignOut,
+}) {
+  const { q, setQ, sel, setSel, showF, setShowF, toggleSel } = filter;
+  const shown = songs.filter((x) => x.title.includes(q) && matchesTags(x, sel));
+  return (
+    <div className="page">
+      <div className="tools">
+        <button className="primary" onClick={onNew}>
+          שיר חדש
+        </button>
+        <button onClick={onExport}>גיבוי לקובץ</button>
+        <button onClick={onSignOut}>יציאה</button>
+      </div>
+      <input
+        placeholder="חיפוש שיר"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      <div className="tools">
+        <button onClick={() => setShowF(!showF)}>
+          סינון לפי תגיות{sel.length ? ` (${sel.length})` : ""}
+        </button>
+        {sel.length > 0 && (
+          <button onClick={() => setSel([])}>נקה סינון</button>
+        )}
+      </div>
+      {showF && <TagChips selected={sel} onToggle={toggleSel} />}
+      {shown.length === 0 && (
+        <p className="empty">
+          {songs.length
+            ? "אין שירים שמתאימים לחיפוש או לסינון."
+            : "אין עדיין שירים. לחץ על “שיר חדש” כדי להוסיף את הראשון."}
+        </p>
+      )}
+      {shown.map((x) => (
+        <button className="song" key={x.id} onClick={() => onOpen(x)}>
+          {x.title}
+          {x.tags?.length > 0 && (
+            <small className="song-tags">{x.tags.join(" · ")}</small>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,28 @@
+.taggroups {
+  margin: 8px 0;
+}
+.taggroup {
+  margin: 12px 0;
+}
+.taglabel {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag {
+  border-radius: 999px;
+  padding: 6px 14px;
+  min-height: 40px;
+  font-size: 15px;
+}
+.tag.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent, #05260f);
+  font-weight: 600;
+}
