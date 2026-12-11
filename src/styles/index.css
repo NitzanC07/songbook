@@ -1,6 +1,8 @@
 @import "./variables.css";
 @import "./base.css";
+@import "./topbar.css";
 @import "./list.css";
 @import "./editor.css";
 @import "./tags.css";
+@import "./playlists.css";
 @import "./player.css";

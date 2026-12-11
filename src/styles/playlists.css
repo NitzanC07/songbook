@@ -1,0 +1,11 @@
+.pl-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+}
+.pl-item span:first-child {
+  min-width: 1.6em;
+  color: var(--muted);
+}

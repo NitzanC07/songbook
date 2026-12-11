@@ -4,10 +4,7 @@ import { matchesTags } from "../lib/tags";
 export default function SongList({
   songs,
   filter,
-  onNew,
   onOpen,
-  onExport,
-  onSignOut,
   isAdmin,
 }) {
   const { q, setQ, sel, setSel, showF, setShowF, toggleSel } = filter;
@@ -21,14 +18,7 @@ export default function SongList({
       matchesTags(x, sel),
   );
   return (
-    <div className="page">
-      <div className="tools">
-        {isAdmin && <button className="primary" onClick={onNew}>
-          שיר חדש
-        </button>}
-        {isAdmin && <button onClick={onExport}>גיבוי לקובץ</button>}
-        <button onClick={onSignOut}>יציאה</button>
-      </div>
+    <>
       <input
         placeholder="חיפוש לפי שם שיר, זמר, מחבר או מלחין"
         value={q}
@@ -69,6 +59,6 @@ export default function SongList({
           )}
         </button>
       ))}
-    </div>
+    </>
   );
 }
