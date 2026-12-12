@@ -54,13 +54,50 @@ create policy "songs update" on songs for update to authenticated
 create policy "songs delete" on songs for delete to authenticated
   using (exists (select 1 from admins a where a.user_id = auth.uid()));
 
--- 4. הרשאות ברמת הטבלה
+-- 4. רשימות נגינה: כל משתמש יוצר ורואה רק את הרשימות שלו.
+create table if not exists playlists (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null,
+  notes text not null default '',
+  created_at timestamptz not null default now()
+);
+
+-- השירים ברשימה, לפי סדר. transpose שמור לשימוש עתידי (זכירת טרנספוזיציה לכל שיר).
+create table if not exists playlist_items (
+  id uuid primary key default gen_random_uuid(),
+  playlist_id uuid not null references playlists(id) on delete cascade,
+  song_id uuid not null references songs(id) on delete cascade,
+  position integer not null default 0,
+  transpose integer not null default 0,
+  created_at timestamptz not null default now(),
+  unique (playlist_id, song_id)
+);
+create index if not exists playlist_items_order_idx on playlist_items (playlist_id, position);
+
+alter table playlists enable row level security;
+alter table playlist_items enable row level security;
+
+drop policy if exists "playlists owner" on playlists;
+create policy "playlists owner" on playlists for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "playlist items owner" on playlist_items;
+create policy "playlist items owner" on playlist_items for all to authenticated
+  using (exists (select 1 from playlists p
+                 where p.id = playlist_items.playlist_id and p.user_id = auth.uid()))
+  with check (exists (select 1 from playlists p
+                      where p.id = playlist_items.playlist_id and p.user_id = auth.uid()));
+
+-- 5. הרשאות ברמת הטבלה
 revoke all on songs from anon;
 revoke all on admins from anon, authenticated;
+revoke all on playlists, playlist_items from anon;
 grant select, insert, update, delete on songs to authenticated;
 grant select on admins to authenticated;
+grant select, insert, update, delete on playlists, playlist_items to authenticated;
 
--- 5. הוספת מנהל. הרץ פעם אחת, עם כתובת המייל שלך (הסר את סימני ההערה):
-insert into admins (user_id)
-  select id from auth.users where email = 'nitzan.cohen07@gmail.com'
-  on conflict do nothing;
+-- 6. הוספת מנהל. הרץ פעם אחת, עם כתובת המייל שלך (הסר את סימני ההערה):
+-- insert into admins (user_id)
+--   select id from auth.users where email = 'YOUR@EMAIL.COM'
+--   on conflict do nothing;

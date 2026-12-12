@@ -1,0 +1,94 @@
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* שורת שיר ברשימה */
+.pl-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+}
+.pl-item > span:first-child {
+  min-width: 1.6em;
+  color: var(--muted);
+}
+.pl-title {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  padding: 10px 0;
+  min-height: 44px;
+  text-align: right;
+  font-size: 18px;
+}
+.pl-actions {
+  display: flex;
+  gap: 4px;
+}
+.pl-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+
+/* בורר השירים */
+.song.picked {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tick {
+  color: var(--accent);
+  font-weight: 600;
+  margin-inline-end: 8px;
+}
+.pick-spacer {
+  height: 84px;
+}
+.pickbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  z-index: 4;
+}
+
+/* שורת הניווט ברשימת נגינה, בראש מסך הנגינה */
+.plbar {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: 4px 0 8px;
+  margin-bottom: 4px;
+  z-index: 2;
+  font-size: 16px;
+}
+.plbar-row {
+  display: flex;
+  direction: ltr;
+  align-items: center;
+  gap: 8px;
+}
+.plbar-row button {
+  flex: 1;
+  min-height: 44px;
+}
+.plbar-pos {
+  min-width: 3.5em;
+  text-align: center;
+  color: var(--muted);
+}
+.plbar-next {
+  margin-top: 4px;
+  font-size: 0.8em;
+  color: var(--muted);
+}
