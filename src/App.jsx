@@ -27,6 +27,10 @@ export default function App() {
   const pl = usePlaylists(session);
 
   useEffect(() => {
+  if (session && view === "playlists") pl.load();
+}, [session, view, pl.load]);
+
+  useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setReady(true);
@@ -106,6 +110,7 @@ export default function App() {
         <PlaylistView
           key={curList.id}
           playlist={curList}
+          songs={songs}
           onBack={() => setView("playlists")}
           onRename={async (name) => {
             const ok = await pl.rename(curList.id, name);

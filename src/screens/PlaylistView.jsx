@@ -1,48 +1,54 @@
-import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { useState } from "react";
+import usePlaylistItems from "../hooks/usePlaylistItems";
+import SongPicker from "./SongPicker";
 
-// מסך של רשימה אחת: שינוי שם, מחיקה, והשירים שבה.
-// (הוספת שירים, סידור ונגינה מתוך הרשימה יתווספו בשלבים הבאים.)
+// מסך של רשימה אחת: שירים, סדר, הוספה והסרה, שינוי שם ומחיקה.
+// (נגינה מתוך הרשימה תתווסף בשלב הבא.)
 export default function PlaylistView({
   playlist,
+  songs,
   onBack,
   onRename,
   onDelete,
 }) {
-  const [items, setItems] = useState(null);
+  const { items, add, remove, move } = usePlaylistItems(playlist.id);
+  const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(playlist.name);
-
-  useEffect(() => {
-    let alive = true;
-    supabase
-      .from("playlist_items")
-      .select("id, position, songs(id, title, performer)")
-      .eq("playlist_id", playlist.id)
-      .order("position")
-      .then(({ data }) => {
-        if (alive) setItems(data || []);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [playlist.id]);
 
   const saveName = async () => {
     const n = name.trim();
     if (!n) return;
     if (await onRename(n)) setEditing(false);
   };
-
   const del = () => {
     if (confirm(`למחוק את הרשימה “${playlist.name}”? השירים עצמם לא יימחקו.`))
       onDelete();
   };
 
+  if (picking)
+    return (
+      <SongPicker
+        songs={songs}
+        existing={new Set((items || []).map((it) => it.song_id))}
+        onCancel={() => setPicking(false)}
+        onAdd={async (ids) => {
+          if (await add(ids)) setPicking(false);
+        }}
+      />
+    );
+
   return (
     <>
       <div className="tools">
         <button onClick={onBack}>חזרה לרשימות</button>
+        <button
+          className="primary"
+          disabled={items === null}
+          onClick={() => setPicking(true)}
+        >
+          הוספת שירים
+        </button>
         <button onClick={() => setEditing(true)}>שינוי שם</button>
         <button className="danger" onClick={del}>
           מחיקה
@@ -70,12 +76,39 @@ export default function PlaylistView({
           </button>
         </div>
       )}
-      {items && items.length === 0 && <p className="empty">הרשימה ריקה.</p>}
+      {items && items.length === 0 && (
+        <p className="empty">
+          הרשימה ריקה. לחץ על “הוספת שירים” כדי להתחיל.
+        </p>
+      )}
       {items &&
         items.map((it, i) => (
           <div className="pl-item" key={it.id}>
             <span>{i + 1}</span>
-            <span>{it.songs?.title}</span>
+            <span className="pl-title">{it.songs?.title}</span>
+            <span className="pl-actions">
+              <button
+                aria-label="הזז למעלה"
+                disabled={i === 0}
+                onClick={() => move(i, -1)}
+              >
+                ▲
+              </button>
+              <button
+                aria-label="הזז למטה"
+                disabled={i === items.length - 1}
+                onClick={() => move(i, 1)}
+              >
+                ▼
+              </button>
+              <button
+                className="danger"
+                aria-label="הסר מהרשימה"
+                onClick={() => remove(it.id)}
+              >
+                ✕
+              </button>
+            </span>
           </div>
         ))}
     </>
