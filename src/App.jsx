@@ -21,10 +21,21 @@ export default function App() {
   const [view, setView] = useState("list");
   const [cur, setCur] = useState(null);
   const [curList, setCurList] = useState(null);
+  const [queue, setQueue] = useState(null); // { songs, index } כשמנגנים מתוך רשימה
   const { songs, load } = useSongs(session);
   const filter = useSongFilter();
   const isAdmin = useIsAdmin(session);
   const pl = usePlaylists(session);
+
+  const playFromList = (items, index) => {
+  const order = items
+    .map((it) => songs.find((s) => s.id === it.song_id))
+    .filter(Boolean);
+  if (!order.length) return;
+  setQueue({ songs: order, index });
+  setCur(order[index]);
+  setView("play");
+};
 
   useEffect(() => {
   if (session && view === "playlists") pl.load();
@@ -41,15 +52,37 @@ export default function App() {
 
   if (!ready) return null;
   if (!session) return <Login />;
-  if (view === "play")
-    return (
-      <Player
-        song={cur}
-        isAdmin={isAdmin}
-        onBack={() => setView("list")}
-        onEdit={() => setView("edit")}
-      />
-    );
+  
+  if (view === "play") {
+  const q = queue
+    ? {
+        ...queue,
+        onPrev: () => {
+          const i = queue.index - 1;
+          setQueue({ ...queue, index: i });
+          setCur(queue.songs[i]);
+        },
+        onNext: () => {
+          const i = queue.index + 1;
+          setQueue({ ...queue, index: i });
+          setCur(queue.songs[i]);
+        },
+      }
+    : null;
+  return (
+    <Player
+      song={cur}
+      isAdmin={isAdmin}
+      queue={q}
+      onBack={() => {
+        setView(queue ? "playlist" : "list");
+        setQueue(null);
+      }}
+      onEdit={() => setView("edit")}
+    />
+  );
+}
+
   if (view === "edit" && isAdmin)
     return (
       <Editor
@@ -111,6 +144,7 @@ export default function App() {
           key={curList.id}
           playlist={curList}
           songs={songs}
+          onPlay={playFromList}
           onBack={() => setView("playlists")}
           onRename={async (name) => {
             const ok = await pl.rename(curList.id, name);
@@ -128,6 +162,7 @@ export default function App() {
           filter={filter}
           isAdmin={isAdmin}
           onOpen={(song) => {
+            setQueue(null);
             setCur(song);
             setView("play");
           }}

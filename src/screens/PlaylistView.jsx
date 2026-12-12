@@ -2,14 +2,14 @@ import { useState } from "react";
 import usePlaylistItems from "../hooks/usePlaylistItems";
 import SongPicker from "./SongPicker";
 
-// מסך של רשימה אחת: שירים, סדר, הוספה והסרה, שינוי שם ומחיקה.
-// (נגינה מתוך הרשימה תתווסף בשלב הבא.)
+// מסך של רשימה אחת: שירים, סדר, הוספה והסרה, שינוי שם ומחיקה, והפעלה.
 export default function PlaylistView({
   playlist,
   songs,
   onBack,
   onRename,
   onDelete,
+  onPlay,
 }) {
   const { items, add, remove, move } = usePlaylistItems(playlist.id);
   const [picking, setPicking] = useState(false);
@@ -44,6 +44,12 @@ export default function PlaylistView({
         <button onClick={onBack}>חזרה לרשימות</button>
         <button
           className="primary"
+          disabled={!items || items.length === 0}
+          onClick={() => onPlay(items, 0)}
+        >
+          נגן מהתחלה
+        </button>
+        <button
           disabled={items === null}
           onClick={() => setPicking(true)}
         >
@@ -85,7 +91,13 @@ export default function PlaylistView({
         items.map((it, i) => (
           <div className="pl-item" key={it.id}>
             <span>{i + 1}</span>
-            <span className="pl-title">{it.songs?.title}</span>
+            <button
+              type="button"
+              className="pl-title"
+              onClick={() => onPlay(items, i)}
+            >
+              {it.songs?.title}
+            </button>
             <span className="pl-actions">
               <button
                 aria-label="הזז למעלה"
